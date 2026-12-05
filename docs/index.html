@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive demonstrations of Monte Carlo pricing, order matching and inventory risk by nAlyphon.">
+  <title>Quant Lab · nAlyphon</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="lab.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="https://github.com/nAlyphon"><span aria-hidden="true"></span> nAlyphon</a>
+      <a href="https://github.com/nAlyphon/nAlyphon">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="hero">
+      <h1>Quant Lab<span>.</span></h1>
+      <p>Price an option, match a trade, and see how a market maker manages inventory.</p>
+      <nav class="tabs" aria-label="Experiments">
+        <a href="#monte-carlo">Monte Carlo</a>
+        <a href="#order-book">Order book</a>
+        <a href="#market-making">Market making</a>
+      </nav>
+    </div>
+    <noscript><p>Enable JavaScript to run the simulations in your browser.</p></noscript>
+    <section id="monte-carlo" aria-labelledby="mc-title">
+      <div class="section-header">
+        <div><h2 id="mc-title">Monte Carlo option pricing</h2><p>Compare a simulated European option price against its Black–Scholes value.</p></div>
+        <a href="https://github.com/nAlyphon/Quant-Monte-Carlo-Simulation">Python project ↗</a>
+      </div>
+      <div class="lab-grid">
+        <form id="mc-form" class="controls">
+          <label for="mc-kind">Option type</label>
+          <select id="mc-kind"><option value="call">European call</option><option value="put">European put</option></select>
+          <label class="range-label" for="mc-vol">Annual volatility <output id="mc-vol-value" for="mc-vol"></output></label>
+          <input id="mc-vol" type="range" min="5" max="90" value="25">
+          <label class="range-label" for="mc-strike">Strike <output id="mc-strike-value" for="mc-strike"></output></label>
+          <input id="mc-strike" type="range" min="60" max="140" value="100">
+          <label for="mc-count">Simulated paths</label>
+          <select id="mc-count"><option value="200">200</option><option value="2000" selected>2,000</option><option value="10000">10,000</option></select>
+          <label class="check"><input id="mc-antithetic" type="checkbox" checked> Antithetic sampling</label>
+          <button type="submit">Run with a new seed</button>
+        </form>
+        <div class="workspace">
+          <dl class="stats" aria-live="polite">
+            <div><dt>Monte Carlo</dt><dd id="mc-estimate">—</dd></div>
+            <div><dt>Black–Scholes</dt><dd id="mc-reference">—</dd></div>
+            <div><dt>95% interval</dt><dd id="mc-interval">—</dd></div>
+          </dl>
+          <figure>
+            <figcaption>Sample price paths <span>One-year maturity</span></figcaption>
+            <canvas id="mc-chart" role="img" aria-label="Sample Monte Carlo price paths over one year"></canvas>
+          </figure>
+          <p class="note">Spot 100, annual risk-free rate 2%, no dividends. Prices and confidence intervals use all paths. The chart shows 24 of them.</p>
+        </div>
+      </div>
+    </section>
+    <section id="order-book" aria-labelledby="book-title">
+      <div class="section-header">
+        <div><h2 id="book-title">Limit order book</h2><p>Try buying 5 at 101. The two sell orders at that price fill in arrival order.</p></div>
+      </div>
+      <div class="lab-grid">
+        <form id="book-form" class="controls">
+          <label for="book-side">Side</label>
+          <select id="book-side"><option value="buy">Buy</option><option value="sell">Sell</option></select>
+          <label for="book-type">Order type</label>
+          <select id="book-type"><option value="limit">Limit</option><option value="market">Market</option></select>
+          <label for="book-price">Limit price (ticks)</label>
+          <input id="book-price" type="number" step="1" min="1" max="10000" value="101" required>
+          <label for="book-size">Quantity</label>
+          <input id="book-size" type="number" step="1" min="1" max="100" value="5" required>
+          <button type="submit">Place order</button>
+          <button type="button" class="secondary" id="book-reset">Reset book</button>
+        </form>
+        <div class="workspace">
+          <p id="book-status" class="statusline" role="status">Ready for your first order.</p>
+          <div class="order-grid">
+            <div>
+              <table class="bid"><caption>Bids</caption><thead><tr><th scope="col">Order</th><th scope="col">Price</th><th scope="col">Qty</th><th scope="col">Action</th></tr></thead><tbody id="book-bids"></tbody></table>
+            </div>
+            <div>
+              <table class="ask"><caption>Asks</caption><thead><tr><th scope="col">Order</th><th scope="col">Price</th><th scope="col">Qty</th><th scope="col">Action</th></tr></thead><tbody id="book-asks"></tbody></table>
+            </div>
+          </div>
+          <div class="trade-wrap">
+            <table><caption>Recent executions</caption><thead><tr><th scope="col">Side</th><th scope="col">Maker</th><th scope="col">Taker</th><th scope="col">Price</th><th scope="col">Qty</th></tr></thead><tbody id="book-tape"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="market-making" aria-labelledby="mm-title">
+      <div class="section-header">
+        <div><h2 id="mm-title">Market making and inventory</h2><p>Compare a fixed spread and inventory-aware quotes on the same simulated price path.</p></div>
+      </div>
+      <div class="lab-grid">
+        <form class="controls" id="mm-form">
+          <label class="range-label" for="mm-vol">Price volatility <output id="mm-vol-value" for="mm-vol"></output></label>
+          <input id="mm-vol" type="range" min="10" max="150" value="50">
+          <label class="range-label" for="mm-gamma">Risk aversion <output id="mm-gamma-value" for="mm-gamma"></output></label>
+          <input id="mm-gamma" type="range" min="0" max="100" value="14">
+          <label class="range-label" for="mm-cap">Inventory limit <output id="mm-cap-value" for="mm-cap"></output></label>
+          <input id="mm-cap" type="range" min="1" max="12" value="4">
+          <label for="mm-display">Chart metric</label>
+          <select id="mm-display"><option value="inventory">Inventory</option><option value="equity">Marked P&amp;L</option></select>
+          <button type="submit">Run with a new seed</button>
+        </form>
+        <div class="workspace">
+          <dl class="stats" aria-live="polite">
+            <div><dt>Fixed spread P&amp;L</dt><dd id="mm-fixed">—</dd></div>
+            <div><dt>Inventory-aware P&amp;L</dt><dd id="mm-skew">—</dd></div>
+            <div><dt>Peak inventory (fixed / aware)</dt><dd id="mm-exposure">—</dd></div>
+          </dl>
+          <figure>
+            <figcaption>Strategy comparison <span>15-second session</span></figcaption>
+            <canvas id="mm-chart" role="img" aria-label="Fixed and inventory-aware strategy outcomes"></canvas>
+            <ul class="legend"><li>Fixed spread</li><li>Inventory-aware</li></ul>
+          </figure>
+          <p class="note">Synthetic prices and fills. Quotes pay a per-fill fee. Final P&amp;L marks the remaining inventory at the simulated price.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">Educational simulations with synthetic data. <a href="https://github.com/nAlyphon/nAlyphon">View source ↗</a></footer>
+</body>
+</html>
